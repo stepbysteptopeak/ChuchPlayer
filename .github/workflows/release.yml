@@ -5,9 +5,6 @@ on:
     tags:
       - 'v*.*.*'
 
-permissions:
-  contents: write
-
 jobs:
   build:
     name: Build ${{ matrix.abi }} APK
@@ -53,11 +50,6 @@ jobs:
       - name: Install JS dependencies
         run: pnpm install --frozen-lockfile
 
-      - name: Decode release keystore
-        run: |
-          echo "${{ secrets.ANDROID_KEYSTORE_BASE64 }}" | base64 --decode \
-            > android/app/release.keystore
-
       - name: Patch versionCode and versionName in build.gradle
         working-directory: android
         run: |
@@ -66,11 +58,6 @@ jobs:
 
       - name: Build release APK
         working-directory: android
-        env:
-          ANDROID_KEYSTORE_PATH: release.keystore
-          ANDROID_STORE_PASSWORD: ${{ secrets.ANDROID_STORE_PASSWORD }}
-          ANDROID_KEY_ALIAS: ${{ secrets.ANDROID_KEY_ALIAS }}
-          ANDROID_KEY_PASSWORD: ${{ secrets.ANDROID_KEY_PASSWORD }}
         run: ./gradlew assembleRelease --stacktrace -PreactNativeArchitectures=${{ matrix.abi }}
 
       - name: Rename APK
@@ -88,6 +75,8 @@ jobs:
   publish:
     name: Publish release
     needs: build
+    permissions:
+      contents: write
     runs-on: ubuntu-latest
 
     steps:
