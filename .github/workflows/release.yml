@@ -53,9 +53,12 @@ jobs:
 
       - name: Patch versionCode and versionName in build.gradle
         working-directory: android
+        env:
+          VERSION_CODE: ${{ steps.ver.outputs.code }}
+          VERSION_NAME: ${{ steps.ver.outputs.name }}
         run: |
-          sed -i "s/versionCode [0-9]*/versionCode ${{ steps.ver.outputs.code }}/" app/build.gradle
-          sed -i 's/versionName "[^"]*"/versionName "${{ steps.ver.outputs.name }}"/' app/build.gradle
+          sed -i "s/versionCode [0-9]*/versionCode ${VERSION_CODE}/" app/build.gradle
+          sed -i "s/versionName \"[^\"]*\"/versionName \"${VERSION_NAME}\"/" app/build.gradle
 
       - name: Build release APK
         working-directory: android
